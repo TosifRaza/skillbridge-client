@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { HiOutlineArrowLeft } from 'react-icons/hi2';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { registerUser, clearAuthError } from '@/store/slices/authSlice';
 import Input from '@/components/ui/Input';
@@ -46,6 +47,16 @@ const Register = () => {
 
   return (
     <div className="animate-fade-in">
+      <div className="mb-3">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-surface-500 transition hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400"
+        >
+          <HiOutlineArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to Home
+        </Link>
+      </div>
+
       <h2 className="text-2xl font-bold text-center text-surface-900 dark:text-white mb-2">Join SkillBridge</h2>
       <p className="text-center text-surface-500 dark:text-surface-400 mb-8">Find the perfect opportunity or the perfect talent</p>
       

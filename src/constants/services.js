@@ -111,6 +111,48 @@ export const ALL_JOB_CATEGORY_GROUPS = [
   },
 ];
 
+export const CATEGORY_IMAGE_BY_SLUG = {
+  'house-cleaning': '/images/marketplace/everyday-cleaning.webp',
+  'moving-help': '/images/marketplace/everyday-moving.webp',
+  gardening: '/images/marketplace/cat-gardening.webp',
+  'event-staffing': '/images/marketplace/cat-event-staffing.webp',
+  'general-labor': '/images/marketplace/cat-general-labor.webp',
+  'electrical-work': '/images/marketplace/cat-electrical.webp',
+  plumbing: '/images/marketplace/home-plumbing.webp',
+  carpentry: '/images/marketplace/cat-carpentry.webp',
+  painting: '/images/marketplace/cat-painting.webp',
+  'appliance-repair': '/images/marketplace/hero-home-pro.webp',
+  'web-app-development': '/images/marketplace/cat-web-development.webp',
+  'graphic-design': '/images/marketplace/cat-graphic-design.webp',
+  'video-audio-editing': '/images/marketplace/digital-creative.webp',
+  'content-copywriting': '/images/marketplace/cat-content-writing.webp',
+  'data-entry-va': '/images/marketplace/cat-data-entry.webp',
+};
+
+const LEGACY_SHARED_IMAGE_PATHS = new Set([
+  '',
+  '/images/marketplace/everyday-cleaning.webp',
+  '/images/marketplace/everyday-moving.webp',
+  '/images/marketplace/hero-local-help.webp',
+  '/images/marketplace/hero-home-pro.webp',
+  '/images/marketplace/home-plumbing.webp',
+  '/images/marketplace/hero-digital-pro.webp',
+  '/images/marketplace/digital-creative.webp',
+]);
+
+export const getCategoryMedia = (category) => {
+  const mappedBySlug = category?.slug ? CATEGORY_IMAGE_BY_SLUG[category.slug] : '';
+  const apiUrl = String(category?.imageUrl || '').trim();
+  const hasCustomAdminImage = Boolean(apiUrl && !LEGACY_SHARED_IMAGE_PATHS.has(apiUrl));
+  const src = hasCustomAdminImage
+    ? apiUrl
+    : mappedBySlug || apiUrl || '/images/marketplace/everyday-cleaning.webp';
+  const srcSet = src.endsWith('.webp') && src.startsWith('/images/marketplace/')
+    ? `${src.replace(/\.webp$/, '-640.webp')} 640w, ${src} 960w`
+    : undefined;
+  return { src, srcSet };
+};
+
 export const formatINR = (amount) => {
   if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return null;
   return new Intl.NumberFormat('en-IN', {

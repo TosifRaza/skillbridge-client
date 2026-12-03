@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { HiOutlineArrowLeft } from 'react-icons/hi2';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { loginUser, clearAuthError } from '@/store/slices/authSlice';
 import Input from '@/components/ui/Input';
@@ -41,6 +42,16 @@ const Login = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 animate-fade-in">
+      <div className="mb-2">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-surface-500 transition hover:text-primary-600 dark:text-surface-400 dark:hover:text-primary-400"
+        >
+          <HiOutlineArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to Home
+        </Link>
+      </div>
+
       <h2 className="text-2xl font-bold text-center text-surface-900 dark:text-white mb-6">Sign In</h2>
 
       {location.state?.reason && (

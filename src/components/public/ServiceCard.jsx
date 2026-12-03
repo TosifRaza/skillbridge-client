@@ -1,20 +1,19 @@
 import { Link } from 'react-router-dom';
-import { PILLAR_METADATA, formatINR } from '@/constants/services';
+import { PILLAR_METADATA, formatINR, getCategoryMedia } from '@/constants/services';
 import { HiOutlineArrowRight, HiOutlineClock, HiOutlineStar } from 'react-icons/hi2';
 
 const ServiceCard = ({ service }) => {
   const priceLabel = formatINR(service.startingPrice);
   const pillarMeta = PILLAR_METADATA[service.pillar];
   const hasRating = service.metrics?.averageRating > 0 && service.metrics?.reviewCount > 0;
-  const imgSrc = service.imageUrl || '/images/marketplace/everyday-cleaning.webp';
-  const imgSrc640 = imgSrc.endsWith('.webp') ? imgSrc.replace(/\.webp$/, '-640.webp') : imgSrc;
+  const media = getCategoryMedia(service);
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(24,24,27,0.08)]">
       <Link to={`/services/${service.slug}`} className="relative block overflow-hidden bg-brand-subtle">
         <img
-          src={imgSrc}
-          srcSet={`${imgSrc640} 640w, ${imgSrc} 960w`}
+          src={media.src}
+          srcSet={media.srcSet}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           width={960}
           height={716}
