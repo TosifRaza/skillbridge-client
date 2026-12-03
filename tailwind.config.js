@@ -1,6 +1,3 @@
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -11,8 +8,25 @@ export default {
   darkMode: 'class', 
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'Manrope', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+      },
       // 2. CRITICAL: Your Custom Design System Colors
       colors: {
+        brand: {
+          primary: 'var(--sb-primary)',
+          hover: 'var(--sb-primary-hover)',
+          dark: 'var(--sb-brand-dark)',
+          ink: 'var(--sb-text-primary)',
+          muted: 'var(--sb-text-secondary)',
+          canvas: 'var(--sb-bg)',
+          subtle: 'var(--sb-bg-secondary)',
+          accent: 'var(--sb-surface-accent)',
+          line: 'var(--sb-border)',
+          success: 'var(--sb-success)',
+          danger: 'var(--sb-error)',
+        },
         primary: {
           50: '#EEF2FF',
           100: '#E0E7FF',

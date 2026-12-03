@@ -372,14 +372,27 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { createJob } from '@/store/slices/jobSlice';
 import Input from '@/components/ui/Input';
-import Select from '@/components/ui/Select';
 import Textarea from '@/components/ui/Textarea';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
-import Spinner from '@/components/ui/Spinner';
-import { PHASE_1_SERVICES } from '@/constants/services';
+import { ALL_JOB_CATEGORY_GROUPS, PHASE_1_SERVICES } from '@/constants/services';
 import { HiOutlineUpload, HiOutlineLocationMarker, HiOutlineCurrencyDollar, HiOutlineClipboardList, HiOutlineCheckCircle } from 'react-icons/hi';
+
+const PENDING_JOB_DRAFT_KEY = 'skillbridge_pending_job_draft';
+const ALL_CATEGORY_NAMES = ALL_JOB_CATEGORY_GROUPS.flatMap((group) => group.categories);
+
+const readSavedDraft = () => {
+  try {
+    const raw = sessionStorage.getItem(PENDING_JOB_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    sessionStorage.removeItem(PENDING_JOB_DRAFT_KEY);
+    return parsed;
+  } catch {
+    return null;
+  }
+};
 
 const steps = [
   { id: 1, title: 'The Basics', icon: HiOutlineClipboardList },
@@ -394,27 +407,29 @@ const PostJob = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const categoryParam = searchParams.get('category');
-  const matchedCategory = PHASE_1_SERVICES.find(
-    (s) => s.name.toLowerCase() === categoryParam?.toLowerCase()
-  )?.name;
+  const serviceTypeParam = searchParams.get('serviceType');
+  const matchedCategory = ALL_CATEGORY_NAMES.find(
+    (name) => name.toLowerCase() === categoryParam?.toLowerCase()
+  );
 
   const { city } = useAppSelector((state) => state.location);
   const { loading, error } = useAppSelector((state) => state.job);
 
+  const [initialDraft] = useState(readSavedDraft);
   const [currentStep, setCurrentStep] = useState(1);
   const [stepError, setStepError] = useState('');
   const [imageError, setImageError] = useState('');
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    category: matchedCategory || PHASE_1_SERVICES[0].name, // Pre-select from URL if provided
-    serviceType: 'local',
-    budget: '',
-    deadline: '',
-    address: city || 'Mumbai',
-    latitude: '22.5726', // Default coords
-    longitude: '88.3639',
-  });
+  const [formData, setFormData] = useState(() => ({
+    title: initialDraft?.title || '',
+    description: initialDraft?.description || '',
+    category: initialDraft?.category || matchedCategory || PHASE_1_SERVICES[0].name,
+    serviceType: initialDraft?.serviceType || (serviceTypeParam === 'digital' ? 'digital' : 'local'),
+    budget: initialDraft?.budget || '',
+    deadline: initialDraft?.deadline || '',
+    address: initialDraft?.address || (serviceTypeParam === 'digital' ? 'Remote / Online' : city || 'Mumbai'),
+    latitude: serviceTypeParam === 'digital' ? '0' : '22.5726',
+    longitude: serviceTypeParam === 'digital' ? '0' : '88.3639',
+  }));
   const [images, setImages] = useState([]);
 
   const handleChange = (e) => {
@@ -441,7 +456,7 @@ const PostJob = () => {
       setStepError('Enter a budget greater than zero and choose a deadline.');
       return;
     }
-    if (currentStep === 4 && !formData.address) {
+    if (currentStep === 4 && formData.serviceType !== 'digital' && !formData.address) {
       setStepError('Add a location to continue.');
       return;
     }
@@ -520,17 +535,48 @@ const PostJob = () => {
 
         {stepError && <div role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">{stepError}</div>}
 
+        {initialDraft && (
+          <div role="status" className="mb-4 rounded-lg border border-primary-200 bg-primary-50 p-3 text-xs font-medium text-primary-800 dark:border-primary-900 dark:bg-primary-950/30 dark:text-primary-200">
+            Your saved job draft was restored.{initialDraft.hadAttachments ? ' Please re-attach any reference photos in Step 2.' : ''}
+          </div>
+        )}
+
         {/* Step 1: The Basics */}
         {currentStep === 1 && (
           <div className="space-y-5 flex-grow">
             <Input label="Job Title" name="title" value={formData.title} onChange={handleChange} placeholder="e.g., Need help moving a sofa" required />
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Select label="Category" name="category" value={formData.category} onChange={handleChange} options={PHASE_1_SERVICES.map(s => ({ value: s.name, label: `${s.emoji} ${s.name}` }))} />
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">Category</label>
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={(e) => {
+                    const nextCategory = e.target.value;
+                    const group = ALL_JOB_CATEGORY_GROUPS.find((g) => g.categories.includes(nextCategory));
+                    setFormData((curr) => ({
+                      ...curr,
+                      category: nextCategory,
+                      serviceType: group?.serviceType || curr.serviceType,
+                      address: group?.serviceType === 'digital' ? 'Remote / Online' : (curr.address === 'Remote / Online' ? (city || 'Mumbai') : curr.address),
+                    }));
+                  }}
+                  className="w-full px-3 py-2.5 border border-surface-200 dark:border-surface-700 rounded-xl bg-white dark:bg-surface-800 text-surface-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                >
+                  {ALL_JOB_CATEGORY_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.categories.map((catName) => (
+                        <option key={catName} value={catName}>{catName}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
               <div>
                 <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">Service Type</label>
                 <div className="flex gap-3 mt-1">
-                  <button type="button" onClick={() => setFormData({...formData, serviceType: 'local'})} className={`flex-1 p-2 border-2 rounded-lg text-sm font-medium transition ${formData.serviceType === 'local' ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-surface-200 dark:border-surface-700 text-surface-500'}`}>📍 Local</button>
-                  <button type="button" onClick={() => setFormData({...formData, serviceType: 'digital'})} className={`flex-1 p-2 border-2 rounded-lg text-sm font-medium transition ${formData.serviceType === 'digital' ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-surface-200 dark:border-surface-700 text-surface-500'}`}>💻 Digital</button>
+                  <button type="button" onClick={() => setFormData({...formData, serviceType: 'local', address: formData.address === 'Remote / Online' ? (city || 'Mumbai') : formData.address})} className={`flex-1 p-2 border-2 rounded-lg text-sm font-medium transition ${formData.serviceType === 'local' ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-surface-200 dark:border-surface-700 text-surface-500'}`}>📍 Local</button>
+                  <button type="button" onClick={() => setFormData({...formData, serviceType: 'digital', address: 'Remote / Online'})} className={`flex-1 p-2 border-2 rounded-lg text-sm font-medium transition ${formData.serviceType === 'digital' ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-surface-200 dark:border-surface-700 text-surface-500'}`}>💻 Digital</button>
                 </div>
               </div>
             </div>
@@ -572,11 +618,21 @@ const PostJob = () => {
         {/* Step 4: Location */}
         {currentStep === 4 && (
           <div className="space-y-5 flex-grow">
-            <Input label="Location Address" name="address" value={formData.address} onChange={handleChange} placeholder="Sector V, Salt Lake" required />
-            <div className="bg-surface-50 dark:bg-surface-700 p-4 rounded-xl border border-surface-200 dark:border-surface-600">
-              <p className="text-sm text-surface-500 dark:text-surface-400 flex items-center gap-2"><HiOutlineLocationMarker className="w-4 h-4 text-primary-500" /> Your current city is set to <span className="font-bold text-surface-700 dark:text-white">{city}</span>.</p>
-            </div>
-            {/* Hidden fields for lat/lon for now. Mapbox integration later. */}
+            {formData.serviceType === 'digital' ? (
+              <div className="bg-primary-50 dark:bg-primary-950/30 p-5 rounded-xl border border-primary-200 dark:border-primary-900">
+                <p className="text-sm font-semibold text-surface-900 dark:text-white">Remote / Digital Delivery</p>
+                <p className="mt-1 text-sm text-surface-600 dark:text-surface-300">
+                  No physical address is required for digital services. Your job will be delivered remotely.
+                </p>
+              </div>
+            ) : (
+              <>
+                <Input label="Location Address" name="address" value={formData.address} onChange={handleChange} placeholder="Sector V, Salt Lake" required />
+                <div className="bg-surface-50 dark:bg-surface-700 p-4 rounded-xl border border-surface-200 dark:border-surface-600">
+                  <p className="text-sm text-surface-500 dark:text-surface-400 flex items-center gap-2"><HiOutlineLocationMarker className="w-4 h-4 text-primary-500" /> Your current city is set to <span className="font-bold text-surface-700 dark:text-white">{city}</span>.</p>
+                </div>
+              </>
+            )}
           </div>
         )}
 

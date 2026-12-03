@@ -1,62 +1,150 @@
-import { Link } from 'react-router-dom';
-import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import { HiOutlineIdentification, HiOutlineUserCircle, HiOutlineBriefcase, HiOutlineCurrencyDollar } from 'react-icons/hi';
+import { Link, useOutletContext } from 'react-router-dom';
+import {
+  HiOutlineArrowRight,
+  HiOutlineBriefcase,
+  HiOutlineCheckBadge,
+  HiOutlineGlobeAlt,
+  HiOutlineHomeModern,
+  HiOutlineIdentification,
+  HiOutlineShieldCheck,
+  HiOutlineSparkles,
+  HiOutlineUserCircle,
+} from 'react-icons/hi2';
 
-const steps = [
-  { icon: HiOutlineUserCircle, title: 'Create Account', desc: 'Sign up using your email and phone number.' },
-  { icon: HiOutlineIdentification, title: 'Verify Identity', desc: 'Upload your Government ID (Aadhaar/PAN) for trust.' },
-  { icon: HiOutlineBriefcase, title: 'Add Skills', desc: 'Select your expertise (Cleaning, Moving, etc.).' },
-  { icon: HiOutlineCurrencyDollar, title: 'Start Earning', desc: 'Browse jobs, apply, and get paid securely.' },
+const ONBOARDING_STEPS = [
+  {
+    icon: HiOutlineUserCircle,
+    title: 'Create Partner Account',
+    desc: 'Register with your email as a Service Provider—completely free with no onboarding fee.',
+  },
+  {
+    icon: HiOutlineIdentification,
+    title: 'Submit ID Verification',
+    desc: 'Submit your government ID for admin verification to earn a Verified badge on your profile.',
+  },
+  {
+    icon: HiOutlineBriefcase,
+    title: 'List Your Skills',
+    desc: 'Add local service categories, skilled home trades, or remote digital expertise.',
+  },
+  {
+    icon: HiOutlineShieldCheck,
+    title: 'Accept Jobs & Get Paid',
+    desc: 'Browse open jobs nearby (5 / 10 / 20 km) or remotely, send proposals, and settle securely.',
+  },
+];
+
+const TRACKS = [
+  {
+    icon: HiOutlineSparkles,
+    title: 'Everyday Local Helpers',
+    categories: ['House Cleaning', 'Moving Help', 'Gardening & Landscaping', 'Event Staffing', 'General Labor'],
+  },
+  {
+    icon: HiOutlineHomeModern,
+    title: 'Professional Home Technicians',
+    categories: ['Electrical Work', 'Plumbing', 'Carpentry', 'Painting', 'Appliance Repair'],
+  },
+  {
+    icon: HiOutlineGlobeAlt,
+    title: 'Digital & Freelance Specialists',
+    categories: [
+      'Web & App Development',
+      'Graphic Design',
+      'Video & Audio Editing',
+      'Content & Copywriting',
+      'Data Entry & Virtual Assistance',
+    ],
+  },
 ];
 
 const BecomeProviderPage = () => {
+  const outletContext = useOutletContext();
+  const commissionPercent = outletContext?.data?.platformStats?.platformCommissionPercent ?? 5;
+
   return (
-    <div className="min-h-screen py-16 bg-surface-50">
-      {/* Hero */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 text-center animate-fade-in">
-        <h1 className="text-4xl lg:text-5xl font-extrabold text-surface-900">Turn your skills into an <span className="text-primary-600">opportunity.</span></h1>
-        <p className="mt-4 text-lg text-surface-500 max-w-2xl mx-auto">Join thousands of workers on SkillBridge. Find flexible local work and get paid securely.</p>
-        <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-          <Link to="/auth/register?role=provider"><Button size="lg" className="shadow-glow">Register as Provider</Button></Link>
-        </div>
-      </div>
-
-      {/* Steps */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
-        <div className="grid md:grid-cols-4 gap-6">
-          {steps.map((step, idx) => (
-            <Card key={idx} className="text-center p-6 relative">
-              <div className="w-10 h-10 gradient-primary rounded-full flex items-center justify-center text-white font-bold mx-auto mb-4">{idx + 1}</div>
-              <step.icon className="w-8 h-8 text-primary-500 mx-auto mb-3" />
-              <h3 className="font-bold text-surface-900 mb-1">{step.title}</h3>
-              <p className="text-sm text-surface-500">{step.desc}</p>
-            </Card>
-          ))}
-        </div>
-      </div>
-
-      {/* Earnings & CTA */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="bg-surface-900 text-white p-10 text-center border-none">
-          <h2 className="text-3xl font-bold mb-4">Estimated Earnings</h2>
-          <p className="text-surface-300 mb-6">Workers on SkillBridge earn an average of ₹15,000 - ₹30,000 per month working part-time.</p>
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="bg-surface-800 p-4 rounded-xl">
-              <p className="text-2xl font-bold text-primary-400">₹449+</p>
-              <p className="text-xs text-surface-400 mt-1">House Cleaning</p>
-            </div>
-            <div className="bg-surface-800 p-4 rounded-xl">
-              <p className="text-2xl font-bold text-green-400">₹699+</p>
-              <p className="text-xs text-surface-400 mt-1">Moving Help</p>
-            </div>
-            <div className="bg-surface-800 p-4 rounded-xl">
-              <p className="text-2xl font-bold text-yellow-400">₹399+</p>
-              <p className="text-xs text-surface-400 mt-1">Gardening</p>
+    <div className="min-h-screen bg-brand-subtle py-12 sm:py-16">
+      <div className="sb-container space-y-12">
+        {/* Hero */}
+        <section className="grid items-center gap-8 rounded-2xl border border-brand-line bg-white p-6 sm:p-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-primary">
+              SKILLBRIDGE PARTNER NETWORK
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-brand-ink sm:text-5xl">
+              Turn your skills into opportunities.
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-brand-muted">
+              Whether you offer everyday local help, skilled home maintenance, or remote digital services, SkillBridge connects you directly with verified customers and transparent contracts.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/auth/register?role=provider"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
+              >
+                Register as Partner
+                <HiOutlineArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/pricing"
+                className="inline-flex min-h-11 items-center rounded-lg border border-brand-line bg-white px-5 py-3 text-sm font-semibold text-brand-ink transition hover:bg-brand-subtle"
+              >
+                Platform fee ({commissionPercent}%)
+              </Link>
             </div>
           </div>
-          <Link to="/auth/register?role=provider"><Button size="lg" className="bg-white text-primary-700 hover:bg-surface-100">Start Earning Today</Button></Link>
-        </Card>
+          <div className="lg:col-span-5">
+            <img
+              src="/images/marketplace/partner-team.webp"
+              width={1080}
+              height={806}
+              alt="SkillBridge local, home-service, and digital partners"
+              className="aspect-[4/3] w-full rounded-xl border border-brand-line object-cover"
+            />
+          </div>
+        </section>
+
+        {/* Three Worker Tracks */}
+        <section>
+          <h2 className="font-display text-2xl font-extrabold text-brand-ink">Who can join SkillBridge</h2>
+          <div className="mt-5 grid gap-5 lg:grid-cols-3">
+            {TRACKS.map(({ icon: Icon, title, categories }) => (
+              <div key={title} className="rounded-2xl border border-brand-line bg-white p-6">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-accent text-brand-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-brand-ink">{title}</h3>
+                <ul className="mt-3 space-y-1.5 text-sm text-brand-muted">
+                  {categories.map((cat) => (
+                    <li key={cat} className="flex items-center gap-2">
+                      <HiOutlineCheckBadge className="h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
+                      {cat}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Onboarding Steps */}
+        <section>
+          <h2 className="font-display text-2xl font-extrabold text-brand-ink">How partner onboarding works</h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {ONBOARDING_STEPS.map(({ icon: Icon, title, desc }, idx) => (
+              <div key={title} className="rounded-2xl border border-brand-line bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-accent text-xs font-bold text-brand-primary">
+                    0{idx + 1}
+                  </span>
+                  <Icon className="h-5 w-5 text-brand-muted" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-base font-bold text-brand-ink">{title}</h3>
+                <p className="mt-1.5 text-sm text-brand-muted">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

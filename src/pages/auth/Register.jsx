@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { registerUser, clearAuthError } from '@/store/slices/authSlice';
 import Input from '@/components/ui/Input';
@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button';
 
 const Register = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const { loading, error } = useAppSelector((state) => state.auth);
 
@@ -26,10 +27,17 @@ const Register = () => {
     try {
       const result = await dispatch(registerUser(formData)).unwrap();
       
-      // HARD REDIRECT
       const registeredRole = result.user.role;
-      if (registeredRole === 'provider') window.location.href = '/worker/home';
-      else window.location.href = '/customer/home';
+      const defaultPath = registeredRole === 'provider' ? '/worker/home' : '/customer/home';
+      const requestedRoute = location.state?.from;
+      const requestedPath = requestedRoute?.pathname;
+      const requestedUrl = requestedPath
+        ? `${requestedPath}${requestedRoute.search || ''}${requestedRoute.hash || ''}`
+        : null;
+      const allowedPrefix = registeredRole === 'provider' ? '/worker/' : '/customer/';
+      const canReturn = requestedPath && requestedPath.startsWith(allowedPrefix);
+
+      window.location.href = canReturn ? requestedUrl : defaultPath;
 
     } catch (err) {
       console.error("Registration failed:", err);

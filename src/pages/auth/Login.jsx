@@ -42,6 +42,12 @@ const Login = () => {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 animate-fade-in">
       <h2 className="text-2xl font-bold text-center text-surface-900 dark:text-white mb-6">Sign In</h2>
+
+      {location.state?.reason && (
+        <div role="status" className="p-3 bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 text-primary-800 dark:text-primary-200 rounded-lg text-xs font-medium">
+          {location.state.reason}
+        </div>
+      )}
       
       {error && <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg text-sm">⚠️ {error}</div>}
 
@@ -68,7 +74,7 @@ const Login = () => {
 
       <p className="text-center text-sm text-surface-600 dark:text-surface-400 mt-4">
         Don't have an account?{' '}
-        <Link to="/auth/register" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 hover:underline font-medium">
+        <Link to="/auth/register" state={location.state} className="text-primary-600 hover:text-primary-700 dark:text-primary-400 hover:underline font-medium">
           Sign Up
         </Link>
       </p>

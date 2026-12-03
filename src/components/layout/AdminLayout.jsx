@@ -15,6 +15,7 @@ import {
   HiMenuAlt3,
   HiX,
 } from 'react-icons/hi';
+import { HiOutlineSquares2X2 } from 'react-icons/hi2';
 
 const navItems = [
   { icon: HiOutlineHome, label: 'Dashboard', path: '/admin' },
@@ -23,6 +24,7 @@ const navItems = [
   { icon: HiOutlineBriefcase, label: 'Jobs', path: '/admin/jobs' },
   { icon: HiOutlineExclamationCircle, label: 'Reports', path: '/admin/reports' },
   { icon: HiOutlineTrendingUp, label: 'Analytics', path: '/admin/analytics' },
+  { icon: HiOutlineSquares2X2, label: 'Marketplace', path: '/admin/marketplace' },
 ];
 
 const AdminNavigation = ({ onNavigate }) => (

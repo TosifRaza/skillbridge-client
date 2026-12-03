@@ -1,83 +1,166 @@
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import Card from '@/components/ui/Card';
-import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
-import { PHASE_1_SERVICES } from '@/constants/services';
-import { HiOutlineSearch } from 'react-icons/hi';
+import { useMemo, useState } from 'react';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useAppSelector } from '@/store/hooks';
+import { useMarketplaceData } from '@/hooks/useMarketplaceData';
+import ServiceCategoryCard from '@/components/public/ServiceCategoryCard';
+import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/public/MarketplaceState';
+import { PILLAR_METADATA } from '@/constants/services';
+import { HiOutlineGlobeAlt, HiOutlineMagnifyingGlass, HiOutlineMapPin } from 'react-icons/hi2';
 
 const ServicesPage = () => {
-  const [searchParams] = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
-  const [activeTab, setActiveTab] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { city } = useAppSelector((state) => state.location);
+  const outletContext = useOutletContext();
+  const standaloneState = useMarketplaceData(city, { enabled: !outletContext });
+  const { data, loading, error, reload } = outletContext || standaloneState;
 
-  // Next-Gen Filtering Logic
-  const filteredServices = PHASE_1_SERVICES.filter(service => {
-    const matchesSearch = service.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          service.shortDesc.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesTab = activeTab === 'all' || service.serviceType === activeTab;
-    return matchesSearch && matchesTab;
-  });
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '');
+  const activePillar = searchParams.get('pillar') || 'all';
+  const [serviceMode, setServiceMode] = useState('all');
+
+  const categories = useMemo(() => data?.categories || [], [data?.categories]);
+
+  const filteredCategories = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return categories.filter((cat) => {
+      const matchesPillar = activePillar === 'all' || cat.pillar === activePillar;
+      const matchesMode = serviceMode === 'all' || cat.serviceType === serviceMode;
+      const haystack = `${cat.name} ${cat.shortDesc} ${(cat.subcategories || []).join(' ')} ${(cat.keywords || []).join(' ')}`.toLowerCase();
+      const matchesSearch = !q || haystack.includes(q);
+      return matchesPillar && matchesMode && matchesSearch;
+    });
+  }, [categories, searchQuery, activePillar, serviceMode]);
+
+  const setPillarFilter = (pillarKey) => {
+    const next = new URLSearchParams(searchParams);
+    if (pillarKey === 'all') next.delete('pillar');
+    else next.set('pillar', pillarKey);
+    setSearchParams(next);
+  };
 
   return (
-    <div className="min-h-screen bg-surface-50 py-8 dark:bg-surface-900 sm:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header & Search */}
-        <div className="text-center mb-10 animate-fade-in">
-          <h1 className="text-3xl font-extrabold text-surface-900 dark:text-white sm:text-4xl">Our Services</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-base text-surface-500 dark:text-surface-400 sm:mt-4 sm:text-lg">
-            Professional, verified local workers for your everyday needs. Book with confidence.
-          </p>
-          
-          <div className="mt-8 max-w-xl mx-auto relative">
-            <HiOutlineSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-surface-400" />
-            <input 
-              type="text" 
-              placeholder="Search services (e.g., Cleaning, Moving)..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-surface-200 focus:ring-2 focus:ring-primary-500 shadow-soft text-sm"
+    <div className="min-h-screen bg-brand-subtle py-10 sm:py-14">
+      <div className="sb-container">
+        <div className="rounded-2xl border border-brand-line bg-white p-6 sm:p-10">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-primary">
+                SKILLBRIDGE CATALOG
+              </p>
+              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-brand-ink sm:text-4xl">
+                Explore All Services
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-brand-muted sm:text-base">
+                Browse operational categories and upcoming launches across Everyday Help, Home Professionals, and Digital &amp; Freelance services.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 text-xs text-brand-muted">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-brand-subtle px-3 py-2 font-medium text-brand-ink">
+                <HiOutlineMapPin className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+                Local city: {city}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-brand-accent/70 px-3 py-2 font-medium text-brand-dark">
+                <HiOutlineGlobeAlt className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+                Remote work anywhere
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-7 grid gap-4 lg:grid-cols-12">
+            <div className="relative lg:col-span-5">
+              <HiOutlineMagnifyingGlass
+                className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Filter catalog categories"
+                placeholder="Filter by service name, task, or skill..."
+                className="w-full rounded-xl border border-brand-line bg-brand-subtle py-2.5 pl-11 pr-4 text-sm text-brand-ink placeholder:text-brand-muted focus:border-brand-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 lg:col-span-7 lg:justify-end">
+              {[
+                { key: 'all', label: 'All Pillars' },
+                { key: 'everyday_help', label: 'Everyday Help' },
+                { key: 'home_services', label: 'Home Services' },
+                { key: 'digital_freelance', label: 'Digital & Freelance' },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setPillarFilter(tab.key)}
+                  className={`min-h-10 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    activePillar === tab.key
+                      ? 'bg-brand-ink text-white'
+                      : 'border border-brand-line bg-white text-brand-ink hover:bg-brand-subtle'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+
+              <select
+                aria-label="Filter by local or remote"
+                value={serviceMode}
+                onChange={(e) => setServiceMode(e.target.value)}
+                className="min-h-10 rounded-full border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink focus:border-brand-primary focus:outline-none"
+              >
+                <option value="all">Local &amp; Remote</option>
+                <option value="local">In-person only</option>
+                <option value="digital">Remote only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          {loading && !data ? (
+            <LoadingSkeleton rows={2} columns={4} />
+          ) : error && !data ? (
+            <ErrorState description={error} onRetry={reload} />
+          ) : filteredCategories.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+              {filteredCategories.map((cat) => (
+                <div key={cat.slug} className="flex flex-col">
+                  <ServiceCategoryCard category={cat} city={city} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="No matching categories"
+              description="Adjust your search or pillar filter, or post a custom requirement for anything outside standard categories."
+              actionLabel="Reset filters"
+              onAction={() => {
+                setSearchQuery('');
+                setPillarFilter('all');
+                setServiceMode('all');
+              }}
             />
-          </div>
+          )}
         </div>
 
-        {/* Service Type Tabs */}
-        <div className="mb-8 flex flex-wrap justify-center gap-2 sm:mb-12 sm:gap-3">
-          {[
-            { key: 'all', label: 'All Services' },
-            { key: 'local', label: '📍 Local / In-Person' },
-            { key: 'digital', label: '💻 Digital / Remote' },
-          ].map(tab => (
-            <button 
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`min-h-11 rounded-xl px-4 py-2.5 text-sm font-medium transition ${activeTab === tab.key ? 'border border-primary-200 bg-primary-50 text-primary-700' : 'border border-surface-200 bg-white text-surface-600 hover:bg-surface-50'}`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-line bg-white p-6">
+          <div>
+            <h2 className="text-lg font-bold text-brand-ink">
+              {PILLAR_METADATA[activePillar]?.title || 'Have a custom project or specific schedule?'}
+            </h2>
+            <p className="mt-1 text-sm text-brand-muted">
+              Post a custom local or remote requirement and compare incoming partner proposals.
+            </p>
+          </div>
+          <Link
+            to="/customer/jobs/post"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover"
+          >
+            Post a custom job
+          </Link>
         </div>
-
-        {/* Services Grid */}
-        {filteredServices.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
-            {filteredServices.map((service) => (
-              <Card key={service.id} hover className="group flex flex-col items-center p-5 text-center sm:p-8">
-                <span className="mb-4 text-5xl transition-transform group-hover:scale-110 sm:mb-6 sm:text-6xl">{service.emoji}</span>
-                <h2 className="mb-2 text-xl font-bold text-surface-900 dark:text-white sm:text-2xl">{service.name}</h2>
-                <p className="mb-5 flex-grow text-sm text-surface-500 dark:text-surface-400 sm:mb-6 sm:text-base">{service.shortDesc}</p>
-                <p className="text-xl font-bold text-primary-600 mb-6">Starting from {service.startingPrice}</p>
-                <Link to={service.slug}><Button>Explore Service</Button></Link>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <h3 className="text-xl font-semibold text-surface-800 mb-2">No services found</h3>
-            <p className="text-surface-500">Try adjusting your search or filters.</p>
-          </div>
-        )}
       </div>
     </div>
   );
